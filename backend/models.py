@@ -2,7 +2,7 @@ from datetime import datetime
 from sqlmodel import Field, SQLModel
 
 
-class studysession(SQLModel, table=True):
+class StudySession(SQLModel, table=True):
 
 
     id: int | None= Field(default=None, primary_key=True)
@@ -12,3 +12,11 @@ class studysession(SQLModel, table=True):
     end_time: datetime | None = Field(default=None)
     duration: int  # Duration in minutes
     notes: str | None = Field(default=None)
+
+class StudySessionStart(SQLModel):
+    subject: str
+    topic: str | None = Field(default=None)
+
+
+class StudySessionStop(SQLModel):
+    notes: str | None = None
