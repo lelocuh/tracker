@@ -1,4 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime, timezone
+from models import DailyStats, StudySession, StudySessionStart, StudySessionStop
+from stats import daily_stats
 
 from fastapi import Depends, FastAPI, HTTPException
 from sqlmodel import Session, select
@@ -40,7 +42,7 @@ def start_session(
     new_session = StudySession(
         subject=data.subject,
         topic=data.topic,
-        started_at=datetime.now(),
+        started_at=datetime.now(timezone.utc),
     )
     db.add(new_session)
     db.commit()
@@ -57,7 +59,7 @@ def stop_session(
     if active is None:
         raise HTTPException(status_code=404, detail="No active session")
 
-    active.ended_at = datetime.now()
+    active.ended_at = datetime.now(timezone.utc) 
     if data.notes is not None:
         active.notes = data.notes
 
@@ -77,3 +79,7 @@ def get_session_by_id(session_id: int, db: Session = Depends(get_session)) -> St
     if study_session is None:
         raise HTTPException(status_code=404, detail="Session not found")
     return study_session
+
+@app.get("/stats/today")
+def stats_today(db: Session = Depends(get_session)) -> DailyStats:
+    return daily_stats(db, date.today())

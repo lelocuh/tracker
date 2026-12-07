@@ -1,17 +1,16 @@
-from datetime import datetime
+from datetime import date, datetime
 from sqlmodel import Field, SQLModel
 
 
 class StudySession(SQLModel, table=True):
+    __tablename__ = "study_sessions"
 
-
-    id: int | None= Field(default=None, primary_key=True)
+    id: int | None = Field(default=None, primary_key=True)
     subject: str
-    topic: str | None = Field(default=None)
-    start_time: datetime
-    end_time: datetime | None = Field(default=None)
-    duration: int  # Duration in minutes
-    notes: str | None = Field(default=None)
+    topic: str | None = None
+    started_at: datetime
+    ended_at: datetime | None = None
+    notes: str | None = None
 
 class StudySessionStart(SQLModel):
     subject: str
@@ -20,3 +19,14 @@ class StudySessionStart(SQLModel):
 
 class StudySessionStop(SQLModel):
     notes: str | None = None
+
+
+class SubjectTotal(SQLModel):
+    subject: str
+    seconds: int
+
+
+class DailyStats(SQLModel):
+    day: date
+    total_seconds: int
+    by_subject: list[SubjectTotal]
