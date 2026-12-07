@@ -7,9 +7,18 @@ from sqlmodel import Session, select
 
 from databases import create_db_and_tables, get_session
 from models import StudySession, StudySessionStart, StudySessionStop
+
+from fastapi.middleware.cors import CORSMiddleware
 create_db_and_tables()
 
 app = FastAPI(title ="Life tracker")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/health")
 def health():
