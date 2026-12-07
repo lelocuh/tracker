@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 from models import DailyStats, StudySession, StudySessionStart, StudySessionStop
 from stats import daily_stats
 
@@ -83,3 +83,12 @@ def get_session_by_id(session_id: int, db: Session = Depends(get_session)) -> St
 @app.get("/stats/today")
 def stats_today(db: Session = Depends(get_session)) -> DailyStats:
     return daily_stats(db, date.today())
+
+
+@app.get("/stats/week")
+def stats_week(db: Session = Depends(get_session)) -> list[DailyStats]:
+    today = date.today()
+    start_of_week = today - timedelta(days=today.weekday())
+    end_of_week = start_of_week + timedelta(days=7)
+
+    return [daily_stats(db, day) for day in (start_of_week + timedelta(days=i) for i in range(7))]

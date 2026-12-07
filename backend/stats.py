@@ -9,6 +9,7 @@ from models import DailyStats, StudySession, SubjectTotal
 LOCAL_TZ = ZoneInfo("America/Bogota")
 
 
+
 def session_seconds(study_session: StudySession, now: datetime) -> int:
     end = study_session.ended_at or now
     return int((end - study_session.started_at).total_seconds())
