@@ -1,6 +1,6 @@
 from datetime import date, datetime, timezone, timedelta
 from models import DailyStats, StudySession, StudySessionStart, StudySessionStop
-from stats import daily_stats
+from stats import LOCAL_TZ, daily_stats
 
 from fastapi import Depends, FastAPI, HTTPException
 from sqlmodel import Session, select
@@ -13,7 +13,7 @@ app = FastAPI(title ="Life tracker")
 
 @app.get("/health")
 def health():
-    return {"Status": "ok"}
+    return {"status": "ok"}
 
 @app.get("/greeting/{name}")
 def greeting(name = "Samuel"):
@@ -87,8 +87,6 @@ def stats_today(db: Session = Depends(get_session)) -> DailyStats:
 
 @app.get("/stats/week")
 def stats_week(db: Session = Depends(get_session)) -> list[DailyStats]:
-    today = date.today()
-    start_of_week = today - timedelta(days=today.weekday())
-    end_of_week = start_of_week + timedelta(days=7)
-
-    return [daily_stats(db, day) for day in (start_of_week + timedelta(days=i) for i in range(7))]
+    today = datetime.now(LOCAL_TZ).date()
+    monday = today - timedelta(days=today.weekday())
+    return [daily_stats(db, monday + timedelta(days=i)) for i in range(7)]
