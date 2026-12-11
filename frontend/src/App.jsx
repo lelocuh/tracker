@@ -1,54 +1,42 @@
-import { useEffect, useState } from 'react'
-
-const API_URL = 'http://127.0.0.1:8000'
+import { useCallback, useEffect, useState } from 'react'
+import { checkHealth, getTodayStats } from './api'
+import Timer from './components/Timer'
+import { formatDuration } from './utils/format'
 
 function App() {
-  // 1. MEMORIA
   const [apiStatus, setApiStatus] = useState('checking')
-  const [todaySeconds, setTodaySeconds] = useState(0) // 👈 NUEVO
+  const [todaySeconds, setTodaySeconds] = useState(0)
 
-  // 2. EFECTOS
-  useEffect(() => {
-    async function checkApi() {
-      try {
-        const response = await fetch(`${API_URL}/health`)
-        const data = await response.json()
-        setApiStatus(data.status)
-      } catch {
-        setApiStatus('offline')
-      }
-    }
-
-    async function loadTodayStats() { // 👈 NUEVO (toda esta función)
-      try {
-        const response = await fetch(`${API_URL}/stats/today`)
-        const data = await response.json()
-        setTodaySeconds(data.total_seconds)
-      } catch {
-        setTodaySeconds(0)
-      }
-    }
-
-    checkApi()
-    loadTodayStats() // 👈 NUEVO
+  const loadTodayStats = useCallback(() => {
+    getTodayStats()
+      .then((stats) => setTodaySeconds(stats.total_seconds))
+      .catch(() => setTodaySeconds(0))
   }, [])
 
-  // 3. CÁLCULOS
+  useEffect(() => {
+    checkHealth()
+      .then(setApiStatus)
+      .catch(() => setApiStatus('offline'))
+    loadTodayStats()
+  }, [loadTodayStats])
+
   const isOnline = apiStatus === 'ok'
 
-  // 4. PANTALLA
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-100">
-      <div className="text-center">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-slate-950 px-4 text-slate-100">
+      <header className="text-center">
         <h1 className="text-4xl font-bold tracking-tight">Life Tracker</h1>
-        <p className="mt-4 flex items-center justify-center gap-2 text-slate-400">
-          <span className={`h-2.5 w-2.5 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-rose-500'}`} />
+        <p className="mt-2 flex items-center justify-center gap-2 text-sm text-slate-400">
+          <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-rose-500'}`} />
           API: {apiStatus}
         </p>
-        <p className="mt-8 text-lg"> {/* 👈 NUEVO */}
-          Hoy estudiaste: <span className="font-bold">{todaySeconds}</span> segundos
-        </p>
-      </div>
+      </header>
+
+      <Timer onSessionChange={loadTodayStats} onTick={loadTodayStats} />
+
+      <p className="text-slate-400">
+        Hoy llevas <span className="font-semibold text-slate-100">{formatDuration(todaySeconds)}</span>
+      </p>
     </main>
   )
 }
