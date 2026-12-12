@@ -30,19 +30,19 @@ function App() {
   const isOnline = apiStatus === 'ok'
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-slate-950 px-4 py-12 text-slate-100">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-8 px-4 py-12">
       <header className="text-center">
-        <h1 className="text-4xl font-bold tracking-tight">Life Tracker</h1>
-        <p className="mt-2 flex items-center justify-center gap-2 text-sm text-slate-400">
-          <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-rose-500'}`} />
-          API: {apiStatus}
+        <h1 className="text-5xl font-bold tracking-wide">Life Tracker</h1>
+        <p className="mt-2 flex items-center justify-center gap-2 text-sm text-plata-500">
+          <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-fuego-400' : 'bg-brasa-700'}`} />
+          Estado del castillo: {isOnline ? 'en pie' : apiStatus}
         </p>
       </header>
 
       <Timer onSessionChange={refreshAll} onTick={loadTodayStats} />
 
-      <p className="text-slate-400">
-        Hoy llevas <span className="font-semibold text-slate-100">{formatDuration(todaySeconds)}</span>
+      <p className="text-plata-500">
+        Hoy llevas <span className="font-semibold text-plata-100">{formatDuration(todaySeconds)}</span>
       </p>
 
       <SessionList refreshKey={refreshKey} onChange={refreshAll} />

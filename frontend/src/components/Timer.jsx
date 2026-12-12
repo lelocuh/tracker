@@ -59,12 +59,12 @@ function Timer({ onSessionChange, onTick }) {
     : 0
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8">
+    <section className="w-full max-w-md rounded-2xl border border-piedra-700 bg-piedra-800 p-8">
       {activeSession ? (
         <div className="text-center">
-          <p className="text-sm uppercase tracking-widest text-emerald-400">Estudiando</p>
+          <p className="text-sm uppercase tracking-widest text-fuego-400">Estudiando</p>
           <h2 className="mt-2 text-2xl font-semibold">{activeSession.subject}</h2>
-          {activeSession.topic && <p className="text-slate-400">{activeSession.topic}</p>}
+          {activeSession.topic && <p className="text-plata-500">{activeSession.topic}</p>}
 
           <p className="my-8 font-mono text-6xl tabular-nums">{formatClock(elapsedSeconds)}</p>
 
@@ -73,13 +73,13 @@ function Timer({ onSessionChange, onTick }) {
             onChange={(event) => setNotes(event.target.value)}
             placeholder="¿Cómo te fue?"
             rows={3}
-            className="mb-6 w-full resize-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 outline-none focus:border-emerald-400"
+            className="mb-6 w-full resize-none rounded-xl border border-piedra-700 bg-piedra-950 px-4 py-3 outline-none focus:border-fuego-400"
           />
 
           <button
             type="button"
             onClick={handleStop}
-            className="w-full rounded-xl bg-rose-500 py-3 font-semibold text-white transition hover:bg-rose-400"
+            className="w-full rounded-xl bg-brasa-700 py-3 font-semibold text-white transition hover:bg-brasa-400"
           >
             Detener
           </button>
@@ -92,26 +92,26 @@ function Timer({ onSessionChange, onTick }) {
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
             placeholder="Materia (ej: Cálculo)"
-            className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 outline-none focus:border-emerald-400"
+            className="rounded-xl border border-piedra-700 bg-piedra-950 px-4 py-3 outline-none focus:border-fuego-400"
           />
           <input
             value={topic}
             onChange={(event) => setTopic(event.target.value)}
             placeholder="Tema (opcional)"
-            className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 outline-none focus:border-emerald-400"
+            className="rounded-xl border border-piedra-700 bg-piedra-950 px-4 py-3 outline-none focus:border-fuego-400"
           />
 
           <button
             type="submit"
             disabled={!subject.trim()}
-            className="rounded-xl bg-emerald-500 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl bg-fuego-500 py-3 font-semibold text-piedra-950 transition hover:bg-fuego-400 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Iniciar
           </button>
         </form>
       )}
 
-      {error && <p className="mt-4 text-center text-sm text-rose-400">{error}</p>}
+      {error && <p className="mt-4 text-center text-sm text-brasa-400">{error}</p>}
     </section>
   )
 }
