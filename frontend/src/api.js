@@ -37,3 +37,23 @@ export async function stopSession(notes) {
   if (!response.ok) throw new Error('No se pudo detener la sesión')
   return response.json()
 }
+
+export async function getSessions() {
+  const response = await fetch(`${API_URL}/sessions`)
+  return response.json()
+}
+
+export async function updateSession(id, changes) {
+  const response = await fetch(`${API_URL}/sessions/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(changes),
+  })
+  if (!response.ok) throw new Error('No se pudo actualizar la sesión')
+  return response.json()
+}
+
+export async function deleteSession(id) {
+  const response = await fetch(`${API_URL}/sessions/${id}`, { method: 'DELETE' })
+  if (!response.ok) throw new Error('No se pudo borrar la sesión')
+}
