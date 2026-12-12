@@ -3,6 +3,7 @@ import { checkHealth, getTodayStats } from './api'
 import Timer from './components/Timer'
 import SessionList from './components/SessionList'
 import { formatDuration } from './utils/format'
+import Dashboard from './components/Dashboard'
 
 function App() {
   const [apiStatus, setApiStatus] = useState('checking')
@@ -44,8 +45,9 @@ function App() {
       <p className="text-plata-500">
         Hoy llevas <span className="font-semibold text-plata-100">{formatDuration(todaySeconds)}</span>
       </p>
-
+      <Dashboard refreshKey={refreshKey} />
       <SessionList refreshKey={refreshKey} onChange={refreshAll} />
+      
     </main>
   )
 }

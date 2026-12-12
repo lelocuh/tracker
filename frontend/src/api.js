@@ -57,3 +57,8 @@ export async function deleteSession(id) {
   const response = await fetch(`${API_URL}/sessions/${id}`, { method: 'DELETE' })
   if (!response.ok) throw new Error('No se pudo borrar la sesión')
 }
+
+export async function getWeekStats() {
+  const response = await fetch(`${API_URL}/stats/week`)
+  return response.json()
+}
