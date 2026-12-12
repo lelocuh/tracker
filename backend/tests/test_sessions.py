@@ -64,3 +64,16 @@ def test_stats_week_has_seven_days(client: TestClient):
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 7
+
+def test_update_changes_only_sent_fields(client: TestClient):
+    start_response = client.post("/sessions/start", json={"subject": "Cálculo", "topic": "Derivadas"})
+    session_id = start_response.json()["id"]
+    client.post("/sessions/stop", json={"notes": "Buena sesión"})
+
+    response = client.patch(f"/sessions/{session_id}", json={"topic": "Integrales"})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["topic"] == "Integrales"
+    assert data["subject"] == "Cálculo"
+    assert data["notes"] == "Buena sesión"

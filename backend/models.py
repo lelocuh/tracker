@@ -30,3 +30,9 @@ class DailyStats(SQLModel):
     day: date
     total_seconds: int
     by_subject: list[SubjectTotal]
+
+
+class StudySessionUpdate(SQLModel):
+    subject: str | None = None
+    topic: str | None = None
+    notes: str | None = None

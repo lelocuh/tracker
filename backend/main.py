@@ -1,5 +1,5 @@
 from datetime import date, datetime, timezone, timedelta
-from models import DailyStats, StudySession, StudySessionStart, StudySessionStop
+from models import DailyStats, StudySession, StudySessionStart, StudySessionStop, StudySessionUpdate
 from stats import LOCAL_TZ, daily_stats
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -99,3 +99,30 @@ def stats_week(db: Session = Depends(get_session)) -> list[DailyStats]:
     today = datetime.now(LOCAL_TZ).date()
     monday = today - timedelta(days=today.weekday())
     return [daily_stats(db, monday + timedelta(days=i)) for i in range(7)]
+
+@app.patch("/sessions/{session_id}")
+def update_session(
+    session_id: int, data: StudySessionUpdate, db: Session = Depends(get_session)
+) -> StudySession:
+    study_session = db.get(StudySession, session_id)
+    if study_session is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    changes = data.model_dump(exclude_unset=True)
+    for field, value in changes.items():
+        setattr(study_session, field, value)
+
+    db.add(study_session)
+    db.commit()
+    db.refresh(study_session)
+    return study_session
+
+
+@app.delete("/sessions/{session_id}", status_code=204)
+def delete_session(session_id: int, db: Session = Depends(get_session)) -> None:
+    study_session = db.get(StudySession, session_id)
+    if study_session is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    db.delete(study_session)
+    db.commit()
