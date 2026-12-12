@@ -61,47 +61,47 @@ function SessionList({ refreshKey, onChange }) {
   }
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6">
+    <section className="w-full max-w-md rounded-2xl border border-piedra-700 bg-piedra-800 p-6">
       <h2 className="mb-4 text-xl font-semibold">Últimas sesiones</h2>
 
-      {sessions.length === 0 && <p className="text-slate-400">Aún no hay sesiones.</p>}
+      {sessions.length === 0 && <p className="text-plata-500">Aún no hay sesiones.</p>}
 
       <ul className="flex flex-col gap-3">
         {sessions.slice(0, 10).map((session) => (
-          <li key={session.id} className="rounded-xl border border-slate-800 bg-slate-950 p-4">
+          <li key={session.id} className="rounded-xl border border-piedra-700 bg-piedra-950 p-4">
             {editingId === session.id ? (
               <div className="flex flex-col gap-2">
                 <input
                   value={draft.subject}
                   onChange={(event) => setDraft({ ...draft, subject: event.target.value })}
                   placeholder="Materia"
-                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:border-emerald-400"
+                  className="rounded-lg border border-piedra-700 bg-piedra-800 px-3 py-2 outline-none focus:border-fuego-400"
                 />
                 <input
                   value={draft.topic}
                   onChange={(event) => setDraft({ ...draft, topic: event.target.value })}
                   placeholder="Tema"
-                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:border-emerald-400"
+                  className="rounded-lg border border-piedra-700 bg-piedra-800 px-3 py-2 outline-none focus:border-fuego-400"
                 />
                 <textarea
                   value={draft.notes}
                   onChange={(event) => setDraft({ ...draft, notes: event.target.value })}
                   placeholder="Notas"
                   rows={2}
-                  className="resize-none rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:border-emerald-400"
+                  className="resize-none rounded-lg border border-piedra-700 bg-piedra-800 px-3 py-2 outline-none focus:border-fuego-400"
                 />
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => saveEdit(session.id)}
-                    className="flex-1 rounded-lg bg-emerald-500 py-2 font-semibold text-slate-950 hover:bg-emerald-400"
+                    className="flex-1 rounded-lg bg-fuego-500 py-2 font-semibold text-piedra-950 hover:bg-fuego-400"
                   >
                     Guardar
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingId(null)}
-                    className="flex-1 rounded-lg border border-slate-700 py-2 hover:bg-slate-800"
+                    className="flex-1 rounded-lg border border-piedra-700 py-2 hover:bg-piedra-700"
                   >
                     Cancelar
                   </button>
@@ -111,22 +111,22 @@ function SessionList({ refreshKey, onChange }) {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="font-semibold">{session.subject}</p>
-                  {session.topic && <p className="text-sm text-slate-400">{session.topic}</p>}
-                  <p className="mt-1 text-sm text-slate-500">{durationOf(session)}</p>
-                  {session.notes && <p className="mt-2 text-sm italic text-slate-400">{session.notes}</p>}
+                  {session.topic && <p className="text-sm text-plata-500">{session.topic}</p>}
+                  <p className="mt-1 text-sm text-plata-500">{durationOf(session)}</p>
+                  {session.notes && <p className="mt-2 text-sm italic text-plata-500">{session.notes}</p>}
                 </div>
                 <div className="flex shrink-0 gap-2 text-sm">
                   <button
                     type="button"
                     onClick={() => startEditing(session)}
-                    className="rounded-lg border border-slate-700 px-3 py-1 hover:bg-slate-800"
+                    className="rounded-lg border border-piedra-700 px-3 py-1 hover:bg-piedra-700"
                   >
                     Editar
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(session.id)}
-                    className="rounded-lg border border-rose-900 px-3 py-1 text-rose-400 hover:bg-rose-950"
+                    className="rounded-lg border border-brasa-700 px-3 py-1 text-brasa-400 hover:bg-piedra-700"
                   >
                     Borrar
                   </button>
@@ -137,7 +137,7 @@ function SessionList({ refreshKey, onChange }) {
         ))}
       </ul>
 
-      {error && <p className="mt-4 text-center text-sm text-rose-400">{error}</p>}
+      {error && <p className="mt-4 text-center text-sm text-brasa-400">{error}</p>}
     </section>
   )
 }
