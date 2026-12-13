@@ -51,6 +51,7 @@ def start_session(
     new_session = StudySession(
         subject=data.subject,
         topic=data.topic,
+        energy=data.energy,
         started_at=datetime.now(timezone.utc),
     )
     db.add(new_session)
