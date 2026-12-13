@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
+from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from models import StudySession
@@ -47,3 +48,8 @@ def test_daily_stats_uses_bogota_day(db: Session):
     stats = daily_stats(db, late_night.date())
 
     assert stats.total_seconds == 1800
+
+def test_stats_range_returns_one_entry_per_day(client: TestClient):
+    response = client.get("/stats/range", params={"start": "2026-12-01", "end": "2026-12-07"})
+    assert response.status_code == 200
+    assert len(response.json()) == 7

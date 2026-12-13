@@ -1,4 +1,4 @@
-import Dashboard from '../components/Dashboard'
+import HeatMap from '../components/HeatMap'
 import { formatDuration } from '../utils/format'
 
 function Inicio({ todaySeconds, refreshKey }) {
@@ -7,7 +7,7 @@ function Inicio({ todaySeconds, refreshKey }) {
       <p className="text-plata-500">
         Hoy llevas <span className="font-semibold text-plata-100">{formatDuration(todaySeconds)}</span>
       </p>
-      <Dashboard refreshKey={refreshKey} />
+      <HeatMap refreshKey={refreshKey} />
     </section>
   )
 }

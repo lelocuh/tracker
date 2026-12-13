@@ -61,3 +61,10 @@ export async function getWeekStats() {
   const response = await fetch(`${API_URL}/stats/week`)
   return response.json()
 }
+
+export async function getRangeStats(start, end) {
+  const params = new URLSearchParams({ start, end })
+  const response = await fetch(`${API_URL}/stats/range?${params}`)
+  if (!response.ok) throw new Error('No se pudo cargar el mapa de calor')
+  return response.json()
+}
