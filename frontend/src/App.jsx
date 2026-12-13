@@ -4,6 +4,7 @@ import { checkHealth, getTodayStats } from './api'
 import Timer from './components/Timer'
 import SessionList from './components/SessionList'
 import Inicio from './pages/Inicio'
+import Perfil from './pages/Perfil'
 
 const linkClass = ({ isActive }) =>
   `rounded-xl px-4 py-2 transition ${
@@ -48,6 +49,7 @@ function App() {
           <NavLink to="/" end className={linkClass}>Inicio</NavLink>
           <NavLink to="/sesion" className={linkClass}>Sesión</NavLink>
           <NavLink to="/historial" className={linkClass}>Historial</NavLink>
+          <NavLink to="/perfil" className={linkClass}>Perfil</NavLink>
         </nav>
       </header>
 
@@ -65,6 +67,14 @@ function App() {
           <Route
             path="/historial"
             element={<SessionList refreshKey={refreshKey} onChange={refreshAll} />}
+          />
+          <Route
+            path="/perfil"
+            element={
+              <div className="flex w-full justify-center">
+                <Perfil />
+              </div>
+            }
           />
         </Routes>
       </main>
