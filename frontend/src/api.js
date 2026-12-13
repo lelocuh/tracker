@@ -12,16 +12,15 @@ export async function getActiveSession() {
   return response.json()
 }
 
-export async function startSession(subject, topic) {
+export async function startSession(subject, topic, energy) {
   const response = await fetch(`${API_URL}/sessions/start`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ subject, topic: topic || null }),
+    body: JSON.stringify({ subject, topic: topic || null, energy }),
   })
   if (!response.ok) throw new Error('No se pudo iniciar la sesión')
   return response.json()
 }
-
 
 export async function getTodayStats() {
   const response = await fetch(`${API_URL}/stats/today`)
