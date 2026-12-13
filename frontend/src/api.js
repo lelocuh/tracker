@@ -1,4 +1,4 @@
-const API_URL = 'http://127.0.0.1:8000'
+export const API_URL = 'http://127.0.0.1:8000'
 
 export async function checkHealth() {
   const response = await fetch(`${API_URL}/health`)
@@ -66,5 +66,29 @@ export async function getRangeStats(start, end) {
   const params = new URLSearchParams({ start, end })
   const response = await fetch(`${API_URL}/stats/range?${params}`)
   if (!response.ok) throw new Error('No se pudo cargar el mapa de calor')
+  return response.json()
+}
+
+export async function getProfile() {
+  const response = await fetch(`${API_URL}/profile`)
+  if (!response.ok) throw new Error('No se pudo cargar el perfil')
+  return response.json()
+}
+
+export async function updateProfile(changes) {
+  const response = await fetch(`${API_URL}/profile`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(changes),
+  })
+  if (!response.ok) throw new Error('No se pudo guardar el perfil')
+  return response.json()
+}
+
+export async function uploadProfilePhoto(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  const response = await fetch(`${API_URL}/profile/photo`, { method: 'POST', body: formData })
+  if (!response.ok) throw new Error('No se pudo subir la foto. Usa JPG, PNG o WEBP de 2 MB o menos.')
   return response.json()
 }
