@@ -92,3 +92,9 @@ export async function uploadProfilePhoto(file) {
   if (!response.ok) throw new Error('No se pudo subir la foto. Usa JPG, PNG o WEBP de 2 MB o menos.')
   return response.json()
 }
+
+export async function getLevel() {
+  const response = await fetch(`${API_URL}/stats/level`)
+  if (!response.ok) throw new Error('No se pudo cargar el nivel')
+  return response.json()
+}
