@@ -92,7 +92,7 @@ def get_session_by_id(session_id: int, db: Session = Depends(get_session)) -> St
 
 @app.get("/stats/today")
 def stats_today(db: Session = Depends(get_session)) -> DailyStats:
-    return daily_stats(db, date.today())
+    return daily_stats(db, datetime.now(LOCAL_TZ).date())
 
 
 @app.get("/stats/week")
@@ -100,6 +100,16 @@ def stats_week(db: Session = Depends(get_session)) -> list[DailyStats]:
     today = datetime.now(LOCAL_TZ).date()
     monday = today - timedelta(days=today.weekday())
     return [daily_stats(db, monday + timedelta(days=i)) for i in range(7)]
+
+@app.get("/stats/range")
+def stats_range(
+    start: date, end: date, db: Session = Depends(get_session)
+) -> list[DailyStats]:
+    if end < start:
+        raise HTTPException(status_code=422, detail="end must be on or after start")
+    if (end - start).days > 366:
+        raise HTTPException(status_code=422, detail="range must be 366 days or less")
+    return [daily_stats(db, start + timedelta(days=i)) for i in range((end - start).days + 1)]
 
 @app.patch("/sessions/{session_id}")
 def update_session(
