@@ -1,8 +1,9 @@
 export function formatDuration(totalSeconds) {
-  const hours = Math.floor(totalSeconds / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const totalMinutes = Math.floor(totalSeconds / 60)
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
 
-  if (hours === 0 && minutes === 0) return `${totalSeconds} s`
+  if (totalMinutes === 0) return '< 1 min'
   if (hours === 0) return `${minutes} min`
   if (minutes === 0) return `${hours} h`
   return `${hours} h ${minutes} min`
