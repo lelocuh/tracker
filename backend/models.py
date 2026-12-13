@@ -11,6 +11,7 @@ class StudySession(SQLModel, table=True):
     started_at: datetime
     ended_at: datetime | None = None
     notes: str | None = None
+    energy: int | None = None
 
 class StudySessionStart(SQLModel):
     subject: str
