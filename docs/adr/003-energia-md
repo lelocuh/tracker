@@ -1,0 +1,51 @@
+# Diseño: Energía al iniciar una sesión
+
+## Problema
+No sabemos en qué horarios o en qué estado de ánimo estudiamos mejor. Queremos registrar, al iniciar cada sesión, qué tan dispuestos estamos a estudiar, para poder compararlo después con el tiempo y la hora del día.
+
+## Requisitos
+- La energía se registra **al iniciar** la sesión, no al detenerla.
+- Es **obligatoria** para cualquier sesión nueva. No se puede iniciar sin ella.
+- Usa una escala fija de **1 a 5**.
+- Las sesiones que ya existen no tienen energía. Se guardan como vacías (`null`), sin inventar un valor.
+- Debe poder consultarse después para las estadísticas.
+
+## Escala
+| Valor | Significado |
+|---|---|
+| 1 | Agotado |
+| 2 | Cansado |
+| 3 | Normal |
+| 4 | Con ganas |
+| 5 | Con mucha energía |
+
+La escala mide la **disposición general para estudiar**, no solo el cansancio físico. Una persona puede estar físicamente cansada y aun así tener ganas de aprender.
+
+## Modelo de datos
+- Nueva columna `energy` de tipo entero en la tabla `study_sessions`.
+- Puede ser `null`, solo para las sesiones creadas antes de este cambio.
+- La base valida que el valor esté entre 1 y 5, además de la API.
+- El cambio se hace con una migración de Alembic (ver ADR-002).
+
+## Contratos
+**Iniciar sesión:** `POST /sessions/start`
+- Recibe `subject`, `topic` (opcional) y `energy` (obligatorio, entero de 1 a 5).
+- Si falta `energy` o está fuera del rango, responde `422`.
+
+**Respuesta de una sesión:** incluye el campo `energy`, que puede ser `null` en sesiones antiguas.
+
+**Detener sesión:** no cambia. La energía ya quedó registrada al iniciar.
+
+## Alternativas
+- **Registrar la energía al detener:** descartada. Al detener, la energía ya puede estar afectada por la propia sesión de estudio, y además una sesión que se abandona no tendría dato.
+- **Texto libre:** descartada. No se puede comparar ni graficar.
+- **Escala de 1 a 10:** descartada. Es más difícil elegir un valor exacto, y eso agrega ruido sin aportar información útil.
+- **Campo opcional:** descartada. Con datos incompletos, las estadísticas serían poco confiables.
+
+## Decisión
+Registrar la energía al iniciar cada sesión, con una escala de 1 a 5, obligatoria en la API y en la base de datos. Las sesiones anteriores quedan sin energía.
+
+## Riesgos y reversión
+- **Riesgo:** elegir siempre el valor 3 sin pensar. Mitigación: las etiquetas de la escala deben verse en el formulario, no solo los números.
+- **Riesgo:** si cambiamos la escala después, los datos viejos y nuevos no se pueden comparar. Mitigación: cualquier cambio de escala debe documentarse en un nuevo ADR.
+- **Reversión:** quitar el campo requiere una migración de `downgrade` que elimine la columna, y revertir el código en Git a la misma versión.
