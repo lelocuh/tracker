@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react'
+import { Route, Routes, NavLink } from 'react-router-dom'
 import { checkHealth, getTodayStats } from './api'
 import Timer from './components/Timer'
 import SessionList from './components/SessionList'
-import { formatDuration } from './utils/format'
-import Dashboard from './components/Dashboard'
+import Inicio from './pages/Inicio'
+
+const linkClass = ({ isActive }) =>
+  `rounded-xl px-4 py-2 transition ${
+    isActive ? 'bg-fuego-500 font-semibold text-piedra-950' : 'text-plata-300 hover:text-fuego-400'
+  }`
 
 function App() {
   const [apiStatus, setApiStatus] = useState('checking')
@@ -31,24 +36,39 @@ function App() {
   const isOnline = apiStatus === 'ok'
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-8 px-4 py-12">
-      <header className="text-center">
+    <div className="min-h-screen px-4 py-10">
+      <header className="mx-auto flex max-w-4xl flex-col items-center gap-4">
         <h1 className="text-5xl font-bold tracking-wide">Life Tracker</h1>
-        <p className="mt-2 flex items-center justify-center gap-2 text-sm text-plata-500">
+        <p className="flex items-center gap-2 text-sm text-plata-500">
           <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-fuego-400' : 'bg-brasa-700'}`} />
           Estado del castillo: {isOnline ? 'en pie' : apiStatus}
         </p>
+
+        <nav className="flex gap-2">
+          <NavLink to="/" end className={linkClass}>Inicio</NavLink>
+          <NavLink to="/sesion" className={linkClass}>Sesión</NavLink>
+          <NavLink to="/historial" className={linkClass}>Historial</NavLink>
+        </nav>
       </header>
 
-      <Timer onSessionChange={refreshAll} onTick={loadTodayStats} />
-
-      <p className="text-plata-500">
-        Hoy llevas <span className="font-semibold text-plata-100">{formatDuration(todaySeconds)}</span>
-      </p>
-      <Dashboard refreshKey={refreshKey} />
-      <SessionList refreshKey={refreshKey} onChange={refreshAll} />
-      
-    </main>
+      <main className="mx-auto mt-10 flex max-w-4xl justify-center">
+        <Routes>
+          <Route path="/" element={<Inicio todaySeconds={todaySeconds} refreshKey={refreshKey} />} />
+          <Route
+            path="/sesion"
+            element={
+              <div className="flex w-full justify-center">
+                <Timer onSessionChange={refreshAll} onTick={loadTodayStats} />
+              </div>
+            }
+          />
+          <Route
+            path="/historial"
+            element={<SessionList refreshKey={refreshKey} onChange={refreshAll} />}
+          />
+        </Routes>
+      </main>
+    </div>
   )
 }
 
