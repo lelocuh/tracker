@@ -38,3 +38,15 @@ class StudySessionUpdate(SQLModel):
     subject: str | None = None
     topic: str | None = None
     notes: str | None = None
+
+class Profile(SQLModel, table=True):
+    __tablename__ = "profile"
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = "Estudiante"
+    weekly_goal_hours: int = 20
+    photo_path: str | None = None
+
+class ProfileUpdate(SQLModel):
+    name: str | None = Field(default=None, min_length=1, max_length=60)
+    weekly_goal_hours: int | None = Field(default=None, ge=1, le=168)

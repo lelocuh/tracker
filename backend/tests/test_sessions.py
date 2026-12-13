@@ -88,3 +88,22 @@ def test_start_without_energy_fails(client: TestClient):
 def test_start_with_energy_out_of_range_fails(client: TestClient):
     response = client.post("/sessions/start", json={"subject": "Cálculo", "energy": 6})
     assert response.status_code == 422
+
+
+def test_profile_default_and_update(client: TestClient):
+    response = client.get("/profile")
+    assert response.status_code == 200
+    assert response.json()["weekly_goal_hours"] == 20
+
+    response = client.patch("/profile", json={"name": "Lelouch", "weekly_goal_hours": 30})
+    assert response.status_code == 200
+    assert response.json()["name"] == "Lelouch"
+    assert response.json()["weekly_goal_hours"] == 30
+
+
+def test_upload_rejects_non_image(client: TestClient):
+    response = client.post(
+        "/profile/photo",
+        files={"file": ("nota.txt", b"hola", "text/plain")},
+    )
+    assert response.status_code == 422

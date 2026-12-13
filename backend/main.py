@@ -1,15 +1,19 @@
 from datetime import date, datetime, timezone, timedelta
-from models import DailyStats, StudySession, StudySessionStart, StudySessionStop, StudySessionUpdate
+from models import DailyStats, Profile, ProfileUpdate, StudySession, StudySessionStart, StudySessionStop, StudySessionUpdate
 from stats import LOCAL_TZ, daily_stats
 
 from fastapi import Depends, FastAPI, HTTPException
 from sqlmodel import Session, select
 
-from databases import create_db_and_tables, get_session
+from databases import get_session
 from models import StudySession, StudySessionStart, StudySessionStop
 
 from fastapi.middleware.cors import CORSMiddleware
-create_db_and_tables()
+
+from pathlib import Path
+from fastapi import File, UploadFile
+from fastapi.staticfiles import StaticFiles
+
 
 app = FastAPI(title ="Life tracker")
 app.add_middleware(
@@ -19,6 +23,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+UPLOAD_DIR = Path("uploads")
+UPLOAD_DIR.mkdir(exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+
+ALLOWED_PHOTO_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+MAX_PHOTO_BYTES = 2 * 1024 * 1024
 
 @app.get("/health")
 def health():
@@ -137,3 +147,68 @@ def delete_session(session_id: int, db: Session = Depends(get_session)) -> None:
 
     db.delete(study_session)
     db.commit()
+
+
+def get_or_create_profile(db: Session) -> Profile:
+    profile = db.exec(select(Profile)).first()
+    if profile is None:
+        profile = Profile()
+        db.add(profile)
+        db.commit()
+        db.refresh(profile)
+    return profile
+
+
+@app.get("/profile")
+def read_profile(db: Session = Depends(get_session)) -> Profile:
+    return get_or_create_profile(db)
+
+
+@app.patch("/profile")
+def update_profile(data: ProfileUpdate, db: Session = Depends(get_session)) -> Profile:
+    profile = get_or_create_profile(db)
+    changes = data.model_dump(exclude_unset=True)
+
+    for field in ("name", "weekly_goal_hours"):
+        if field in changes and changes[field] is None:
+            raise HTTPException(status_code=422, detail=f"{field} cannot be null")
+
+    for field, value in changes.items():
+        setattr(profile, field, value)
+
+    db.add(profile)
+    db.commit()
+    db.refresh(profile)
+    return profile
+
+def detect_image_type(content: bytes) -> str | None:
+    if content.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if content.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if content[:4] == b"RIFF" and content[8:12] == b"WEBP":
+        return ".webp"
+    return None
+
+
+@app.post("/profile/photo")
+def upload_photo(file: UploadFile = File(...), db: Session = Depends(get_session)) -> Profile:
+    content = file.file.read(MAX_PHOTO_BYTES + 1)
+    if len(content) > MAX_PHOTO_BYTES:
+        raise HTTPException(status_code=422, detail="Image must be 2 MB or smaller")
+
+    extension = detect_image_type(content)
+    if extension is None:
+        raise HTTPException(status_code=422, detail="Only JPG, PNG or WEBP images are allowed")
+
+    for old_photo in UPLOAD_DIR.glob("profile.*"):
+        old_photo.unlink()
+    filename = f"profile{extension}"
+    (UPLOAD_DIR / filename).write_bytes(content)
+
+    profile = get_or_create_profile(db)
+    profile.photo_path = f"/uploads/{filename}"
+    db.add(profile)
+    db.commit()
+    db.refresh(profile)
+    return profile
