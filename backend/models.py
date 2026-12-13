@@ -16,6 +16,7 @@ class StudySession(SQLModel, table=True):
 class StudySessionStart(SQLModel):
     subject: str
     topic: str | None = Field(default=None)
+    energy: int = Field(ge=1, le=5)
 
 
 class StudySessionStop(SQLModel):
