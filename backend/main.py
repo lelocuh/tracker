@@ -1,6 +1,6 @@
 from datetime import date, datetime, timezone, timedelta
 from models import DailyStats, Profile, ProfileUpdate, StudySession, StudySessionStart, StudySessionStop, StudySessionUpdate
-from stats import LOCAL_TZ, daily_stats
+from stats import LOCAL_TZ, daily_stats, session_seconds
 
 from fastapi import Depends, FastAPI, HTTPException
 from sqlmodel import Session, select
@@ -13,6 +13,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 from fastapi import File, UploadFile
 from fastapi.staticfiles import StaticFiles
+
+from levels import hours_needed_for_level, level_for_hours
 
 
 app = FastAPI(title ="Life tracker")
@@ -212,3 +214,21 @@ def upload_photo(file: UploadFile = File(...), db: Session = Depends(get_session
     db.commit()
     db.refresh(profile)
     return profile
+
+@app.get("/stats/level")
+def stats_level(db: Session = Depends(get_session)) -> dict:
+    now = datetime.now(timezone.utc)
+    sessions = db.exec(select(StudySession)).all()
+    total_hours = sum(session_seconds(s, now) for s in sessions) / 3600
+
+    level = level_for_hours(total_hours)
+    current_start = hours_needed_for_level(level)
+    next_start = hours_needed_for_level(level + 1)
+    progress = (total_hours - current_start) / (next_start - current_start)
+
+    return {
+        "level": level,
+        "total_hours": round(total_hours, 2),
+        "next_level_at": next_start,
+        "progress": round(progress, 3),
+    }
