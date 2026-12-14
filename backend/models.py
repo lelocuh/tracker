@@ -50,3 +50,21 @@ class Profile(SQLModel, table=True):
 class ProfileUpdate(SQLModel):
     name: str | None = Field(default=None, min_length=1, max_length=60)
     weekly_goal_hours: int | None = Field(default=None, ge=1, le=168)
+
+
+class Mission(SQLModel, table=True):
+    __tablename__ = "missions"
+
+    id: int | None = Field(default=None, primary_key=True)
+    title: str
+    subject: str | None = None
+    completed_at: datetime | None = None
+
+
+class MissionCreate(SQLModel):
+    title: str = Field(min_length=1, max_length=120)
+    subject: str | None = None
+
+
+class MissionUpdate(SQLModel):
+    completed: bool | None = None
