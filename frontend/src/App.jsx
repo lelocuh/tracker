@@ -5,6 +5,7 @@ import Timer from './components/Timer'
 import SessionList from './components/SessionList'
 import Inicio from './pages/Inicio'
 import Perfil from './pages/Perfil'
+import Insignias from './pages/insignias'
 
 const linkClass = ({ isActive }) =>
   `rounded-xl px-4 py-2 transition ${
@@ -50,10 +51,11 @@ function App() {
           <NavLink to="/sesion" className={linkClass}>Sesión</NavLink>
           <NavLink to="/historial" className={linkClass}>Historial</NavLink>
           <NavLink to="/perfil" className={linkClass}>Perfil</NavLink>
+          <NavLink to="/insignias" className={linkClass}>Insignias</NavLink>
         </nav>
       </header>
 
-      <main className="mx-auto mt-10 flex max-w-4xl justify-center">
+      <main className="mx-auto mt-10 flex max-w-6xl justify-center">
         <Routes>
           <Route path="/" element={<Inicio todaySeconds={todaySeconds} refreshKey={refreshKey} />} />
           <Route
@@ -73,6 +75,14 @@ function App() {
             element={
               <div className="flex w-full justify-center">
                 <Perfil />
+              </div>
+            }
+          />
+          <Route
+            path="/insignias"
+            element={
+              <div className="flex w-full justify-center">
+                <Insignias />
               </div>
             }
           />

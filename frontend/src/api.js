@@ -98,3 +98,29 @@ export async function getLevel() {
   if (!response.ok) throw new Error('No se pudo cargar el nivel')
   return response.json()
 }
+
+export async function getMissions() {
+  const response = await fetch(`${API_URL}/missions`)
+  if (!response.ok) throw new Error('No se pudieron cargar las misiones')
+  return response.json()
+}
+
+export async function createMission(title, subject) {
+  const response = await fetch(`${API_URL}/missions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, subject }),
+  })
+  if (!response.ok) throw new Error('No se pudo crear la misión')
+  return response.json()
+}
+
+export async function updateMission(id, completed) {
+  const response = await fetch(`${API_URL}/missions/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ completed }),
+  })
+  if (!response.ok) throw new Error('No se pudo actualizar la misión')
+  return response.json()
+}
