@@ -107,3 +107,16 @@ def test_upload_rejects_non_image(client: TestClient):
         files={"file": ("nota.txt", b"hola", "text/plain")},
     )
     assert response.status_code == 422
+
+def test_mission_can_be_created_and_completed(client: TestClient):
+    response = client.post(
+        "/missions",
+        json={"title": "Terminar curso de ciberseguridad", "subject": "Ciberseguridad"},
+    )
+    assert response.status_code == 201
+    mission_id = response.json()["id"]
+    assert response.json()["completed_at"] is None
+
+    response = client.patch(f"/missions/{mission_id}", json={"completed": True})
+    assert response.status_code == 200
+    assert response.json()["completed_at"] is not None

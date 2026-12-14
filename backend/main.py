@@ -1,5 +1,5 @@
 from datetime import date, datetime, timezone, timedelta
-from models import DailyStats, Profile, ProfileUpdate, StudySession, StudySessionStart, StudySessionStop, StudySessionUpdate
+from models import DailyStats, Mission, MissionCreate, MissionUpdate, Profile, ProfileUpdate, StudySession, StudySessionStart, StudySessionStop, StudySessionUpdate
 from stats import LOCAL_TZ, daily_stats, session_seconds
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -232,3 +232,35 @@ def stats_level(db: Session = Depends(get_session)) -> dict:
         "next_level_at": next_start,
         "progress": round(progress, 3),
     }
+
+@app.get("/missions")
+def list_missions(db: Session = Depends(get_session)) -> list[Mission]:
+    return list(db.exec(select(Mission).order_by(Mission.id)).all())
+
+
+@app.post("/missions", status_code=201)
+def create_mission(data: MissionCreate, db: Session = Depends(get_session)) -> Mission:
+    mission = Mission(title=data.title, subject=data.subject)
+    db.add(mission)
+    db.commit()
+    db.refresh(mission)
+    return mission
+
+
+@app.patch("/missions/{mission_id}")
+def update_mission(
+    mission_id: int, data: MissionUpdate, db: Session = Depends(get_session)
+) -> Mission:
+    mission = db.get(Mission, mission_id)
+    if mission is None:
+        raise HTTPException(status_code=404, detail="Mission not found")
+
+    if data.completed is True and mission.completed_at is None:
+        mission.completed_at = datetime.now(timezone.utc)
+    if data.completed is False:
+        mission.completed_at = None
+
+    db.add(mission)
+    db.commit()
+    db.refresh(mission)
+    return mission
