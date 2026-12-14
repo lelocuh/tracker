@@ -5,7 +5,7 @@ import Timer from './components/Timer'
 import SessionList from './components/SessionList'
 import Inicio from './pages/Inicio'
 import Perfil from './pages/Perfil'
-import Insignias from './pages/insignias'
+import Insignias from './pages/Insignias'
 
 const linkClass = ({ isActive }) =>
   `rounded-xl px-4 py-2 transition ${
