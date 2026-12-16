@@ -1,4 +1,4 @@
-export const API_URL = import.meta.env.VITE_API_URL || 'https://d2p9ne0x34qda0.cloudfront.net'
+export const API_URL = import.meta.env.VITE_API_URL || 'https://d2p9ne0x34qda0.cloudfront.net'  
 
 export async function checkHealth() {
   const response = await fetch(`${API_URL}/health`)
