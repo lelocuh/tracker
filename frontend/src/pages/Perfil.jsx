@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { API_URL, getProfile, updateProfile, uploadProfilePhoto } from '../api'
-
-const inputClass =
-  'rounded-xl border border-piedra-700 bg-piedra-950 px-4 py-3 outline-none focus:border-fuego-400'
+import { API_URL, getLevel, getProfile, updateProfile, uploadProfilePhoto } from '../api'
+import { rankFor } from '../utils/ranks'
 
 function Perfil() {
   const [profile, setProfile] = useState(null)
+  const [level, setLevel] = useState(null)
   const [name, setName] = useState('')
   const [goal, setGoal] = useState(20)
   const [photoVersion, setPhotoVersion] = useState(0)
@@ -19,7 +18,11 @@ function Perfil() {
         setName(data.name)
         setGoal(data.weekly_goal_hours)
       })
-      .catch(() => setError('No se pudo cargar el perfil'))
+      .catch(() => setError('No se pudo cargar el perfil. Revisa la conexión y recarga la página.'))
+
+    getLevel()
+      .then((data) => setLevel(data.level))
+      .catch(() => setLevel(null))
   }, [])
 
   async function handleSave(event) {
@@ -27,7 +30,7 @@ function Perfil() {
     try {
       const updated = await updateProfile({ name: name.trim(), weekly_goal_hours: Number(goal) })
       setProfile(updated)
-      setMessage('Perfil guardado')
+      setMessage('Cambios guardados')
       setError('')
     } catch (err) {
       setError(err.message)
@@ -51,66 +54,98 @@ function Perfil() {
   }
 
   if (!profile) {
-    return <p className="text-plata-500">{error || 'Cargando perfil...'}</p>
+    return <p className={error ? 'error-text' : 'hint'}>{error || 'Cargando perfil…'}</p>
   }
 
-  return (
-    <section className="w-full max-w-md rounded-2xl border border-piedra-700 bg-piedra-800 p-8">
-      <h2 className="text-xl font-semibold">Mi perfil</h2>
+  const initial = (profile.name || '?').charAt(0).toUpperCase()
 
-      <div className="my-6 flex flex-col items-center gap-4">
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-8">
+      <header>
+        <h1 className="page-title">Perfil</h1>
+        <p className="page-lead">Tu nombre y tu meta de horas por semana.</p>
+      </header>
+
+      <section className="card flex flex-col gap-6 p-7 sm:flex-row sm:items-center">
         {profile.photo_path ? (
           <img
             src={`${API_URL}${profile.photo_path}?v=${photoVersion}`}
             alt="Foto de perfil"
-            className="h-32 w-32 rounded-full border-2 border-fuego-400 object-cover"
+            className="h-24 w-24 shrink-0 rounded-full border border-piedra-600 object-cover"
           />
         ) : (
-          <div className="flex h-32 w-32 items-center justify-center rounded-full border-2 border-piedra-700 text-plata-500">
-            Sin foto
+          <div
+            aria-hidden="true"
+            className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border border-piedra-600 bg-piedra-850 font-serif text-4xl text-plata-300"
+          >
+            {initial}
           </div>
         )}
-        <label className="cursor-pointer rounded-xl border border-piedra-700 px-4 py-2 transition hover:border-fuego-400">
-          Cambiar foto
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            onChange={handlePhoto}
-            className="hidden"
-          />
-        </label>
-      </div>
 
-      <form onSubmit={handleSave} className="flex flex-col gap-4">
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Tu nombre"
-          className={inputClass}
-        />
-        <label className="flex flex-col gap-2 text-sm text-plata-500">
-          Meta semanal (horas)
+        <div className="flex-1">
+          <p className="font-serif text-2xl text-plata-100">{profile.name}</p>
+          {level !== null && (
+            <p className="text-plata-300">
+              <span className="font-serif text-fuego-300 italic">{rankFor(level)}</span>
+              <span className="text-plata-500">, nivel {level}</span>
+            </p>
+          )}
+          <label className="btn btn-quiet mt-4 cursor-pointer focus-within:outline-2 focus-within:outline-fuego-400">
+            Cambiar foto
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handlePhoto}
+              className="sr-only"
+            />
+          </label>
+          <p className="hint mt-2">PNG, JPG o WEBP de hasta 2 MB.</p>
+        </div>
+      </section>
+
+      <form onSubmit={handleSave} className="card flex flex-col gap-5 p-7">
+        <div>
+          <label htmlFor="profile-name" className="label">
+            Nombre
+          </label>
           <input
-            type="number"
-            min="1"
-            max="168"
-            value={goal}
-            onChange={(event) => setGoal(event.target.value)}
-            className={inputClass}
+            id="profile-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={60}
+            className="field"
           />
-        </label>
-        <button
-          type="submit"
-          disabled={!name.trim()}
-          className="rounded-xl bg-fuego-500 py-3 font-semibold text-piedra-950 transition hover:bg-fuego-400 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Guardar
-        </button>
+        </div>
+        <div>
+          <label htmlFor="profile-goal" className="label">
+            Meta semanal
+          </label>
+          <div className="flex items-center gap-3">
+            <input
+              id="profile-goal"
+              type="number"
+              min="1"
+              max="168"
+              value={goal}
+              onChange={(event) => setGoal(event.target.value)}
+              className="field num w-28"
+            />
+            <span className="text-plata-500">horas por semana</span>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-4 pt-1">
+          <button type="submit" disabled={!name.trim()} className="btn btn-primary">
+            Guardar cambios
+          </button>
+          {message && (
+            <p role="status" className="text-sm text-fuego-300">
+              {message}
+            </p>
+          )}
+        </div>
+        {error && <p className="error-text">{error}</p>}
       </form>
-
-      {message && <p className="mt-4 text-sm text-fuego-400">{message}</p>}
-      {error && <p className="mt-4 text-sm text-brasa-400">{error}</p>}
-    </section>
+    </div>
   )
 }
 

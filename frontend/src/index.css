@@ -1,99 +1,246 @@
 @import "tailwindcss";
 
+/*
+  Life Tracker: piedra (fondos), plata (texto), fuego (acento y progreso), brasa (peligro).
+  Tipografía: Alegreya para títulos y números grandes, Alegreya Sans para todo lo demás.
+*/
 @theme {
-  --color-piedra-950: #0c0a09;
-  --color-piedra-900: #1c1917;
-  --color-piedra-800: #292524;
-  --color-piedra-700: #44403c;
-  --color-piedra-600: #57534e;
-  --color-plata-100: #f5f5f4;
-  --color-plata-300: #cbd5e1;
-  --color-plata-500: #94a3b8;
-  --color-fuego-400: #fb923c;
-  --color-fuego-500: #f97316;
-  --color-brasa-400: #f87171;
-  --color-brasa-700: #b91c1c;
-  --font-medieval: "IBM Plex Sans", sans-serif;
-  --font-texto: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-piedra-950: #13100d;
+  --color-piedra-900: #1a1613;
+  --color-piedra-850: #211c18;
+  --color-piedra-800: #2a241f;
+  --color-piedra-700: #3b332c;
+  --color-piedra-600: #564b41;
+
+  --color-plata-100: #efe8dc;
+  --color-plata-300: #c9bfb0;
+  --color-plata-500: #998e7e;
+
+  --color-fuego-300: #ffbe7a;
+  --color-fuego-400: #f7a04b;
+  --color-fuego-500: #e9802f;
+  --color-fuego-600: #b9601d;
+
+  --color-brasa-400: #ee8073;
+  --color-brasa-700: #8f3027;
+
+  --font-serif: "Alegreya", Georgia, serif;
+  --font-sans: "Alegreya Sans", system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
+  html {
+    color-scheme: dark;
+    scrollbar-color: var(--color-piedra-700) var(--color-piedra-950);
+  }
+
   body {
     background-color: var(--color-piedra-950);
     color: var(--color-plata-300);
-    font-family: var(--font-texto);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--color-fuego-400);
   }
 
-  h1, h2, h3 {
-    font-family: var(--font-texto);
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 500;
     color: var(--color-plata-100);
-    font-weight: 600;
     letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-fuego-500) 40%, transparent);
+    color: var(--color-plata-100);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-fuego-400);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
   }
 }
 
 @layer components {
-  .panel {
+  /* Superficie de trabajo: una sola tarjeta por bloque, nunca una dentro de otra. */
+  .card {
     background-color: var(--color-piedra-900);
     border: 1px solid var(--color-piedra-700);
-    border-radius: 2px;
+    border-radius: 6px;
     padding: 1.5rem;
   }
 
+  .page-title {
+    font-family: var(--font-serif);
+    font-size: 2.25rem;
+    font-weight: 500;
+    color: var(--color-plata-100);
+  }
+
+  .page-lead {
+    margin-top: 0.375rem;
+    color: var(--color-plata-500);
+  }
+
+  .card-title {
+    font-family: var(--font-serif);
+    font-size: 1.3125rem;
+    font-weight: 500;
+    color: var(--color-plata-100);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
   .btn {
-    font-weight: 600;
-    font-size: 0.875rem;
-    border: 1px solid var(--color-piedra-700);
-    border-radius: 2px;
-    padding: 0.6rem 1.1rem;
-    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      transform 140ms var(--ease-out);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary:disabled {
+    opacity: 1;
+    background-color: var(--color-piedra-800);
+    color: var(--color-plata-500);
   }
 
   .btn-primary {
     background-color: var(--color-fuego-500);
-    border-color: var(--color-fuego-500);
     color: var(--color-piedra-950);
+    font-weight: 700;
   }
 
-  .btn-primary:hover:not(:disabled) {
-    background-color: var(--color-fuego-400);
-    border-color: var(--color-fuego-400);
-  }
-
-  .btn-primary:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  .btn-ghost {
+  .btn-quiet {
     background-color: transparent;
     border-color: var(--color-piedra-600);
-    color: var(--color-plata-300);
-  }
-
-  .btn-ghost:hover {
-    border-color: var(--color-fuego-400);
     color: var(--color-plata-100);
   }
 
+  .btn-text {
+    min-height: 2.25rem;
+    padding: 0 0.625rem;
+    background-color: transparent;
+    color: var(--color-plata-300);
+  }
+
+  .btn-danger {
+    color: var(--color-brasa-400);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--color-fuego-400);
+    }
+
+    .btn-quiet:hover:not(:disabled) {
+      border-color: var(--color-plata-500);
+      background-color: var(--color-piedra-800);
+    }
+
+    .btn-text:hover:not(:disabled) {
+      background-color: var(--color-piedra-800);
+      color: var(--color-plata-100);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      color: var(--color-brasa-400);
+    }
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.9375rem;
+    color: var(--color-plata-300);
+  }
+
+  .hint {
+    font-size: 0.875rem;
+    color: var(--color-plata-500);
+  }
+
   .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
     background-color: var(--color-piedra-950);
     border: 1px solid var(--color-piedra-700);
-    border-radius: 2px;
-    padding: 0.6rem 0.8rem;
-    outline: none;
+    border-radius: 4px;
+    color: var(--color-plata-100);
+    transition: border-color 150ms ease;
+  }
+
+  .field::placeholder {
+    color: var(--color-plata-500);
   }
 
   .field:focus {
+    outline: none;
     border-color: var(--color-fuego-400);
   }
 
-  .eyebrow {
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--color-fuego-400);
+  .meter {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--color-piedra-800);
+  }
+
+  .meter > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--color-fuego-500);
+    transition: width 600ms var(--ease-out);
+  }
+
+  .error-text {
+    font-size: 0.9375rem;
+    color: var(--color-brasa-400);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+} 
