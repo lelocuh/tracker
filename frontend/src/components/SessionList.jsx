@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react'
 import { deleteSession, getSessions, updateSession } from '../api'
 import { formatDuration } from '../utils/format'
+import EnergyPips from './EnergyPips'
 
 function SessionList({ refreshKey, onChange }) {
   const [sessions, setSessions] = useState([])
+  const [loaded, setLoaded] = useState(false)
   const [editingId, setEditingId] = useState(null)
   const [draft, setDraft] = useState({ subject: '', topic: '', notes: '' })
   const [error, setError] = useState('')
 
   useEffect(() => {
     getSessions()
-      .then(setSessions)
-      .catch(() => setError('No se pudieron cargar las sesiones'))
+      .then((data) => {
+        setSessions(data)
+        setLoaded(true)
+      })
+      .catch(() => setError('No se pudieron cargar las sesiones. Revisa la conexión y recarga la página.'))
   }, [refreshKey])
 
   function startEditing(session) {
@@ -41,7 +46,7 @@ function SessionList({ refreshKey, onChange }) {
   }
 
   async function handleDelete(id) {
-    if (!window.confirm('¿Borrar esta sesión?')) return
+    if (!window.confirm('¿Borrar esta sesión? No se puede deshacer.')) return
 
     try {
       await deleteSession(id)
@@ -54,91 +59,143 @@ function SessionList({ refreshKey, onChange }) {
 
   function durationOf(session) {
     if (!session.ended_at) return 'En curso'
-    const seconds = Math.floor(
-      (new Date(session.ended_at) - new Date(session.started_at)) / 1000
-    )
+    const seconds = Math.floor((new Date(session.ended_at) - new Date(session.started_at)) / 1000)
     return formatDuration(seconds)
   }
 
+  const recent = sessions.slice(0, 20)
+
   return (
-    <section className="w-full max-w-md rounded-2xl border border-piedra-700 bg-piedra-800 p-6">
-      <h2 className="mb-4 text-xl font-semibold">Últimas sesiones</h2>
+    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      <header>
+        <h1 className="page-title">Historial</h1>
+        <p className="page-lead">
+          Tus últimas {recent.length || ''} sesiones, de la más reciente a la más antigua.
+        </p>
+      </header>
 
-      {sessions.length === 0 && <p className="text-plata-500">Aún no hay sesiones.</p>}
+      <section className="card p-0">
+        {loaded && sessions.length === 0 && (
+          <p className="px-6 py-10 text-center text-plata-500">
+            Aún no hay sesiones. Empieza una desde la página Sesión y aparecerá aquí.
+          </p>
+        )}
 
-      <ul className="flex flex-col gap-3">
-        {sessions.slice(0, 10).map((session) => (
-          <li key={session.id} className="rounded-xl border border-piedra-700 bg-piedra-950 p-4">
-            {editingId === session.id ? (
-              <div className="flex flex-col gap-2">
-                <input
-                  value={draft.subject}
-                  onChange={(event) => setDraft({ ...draft, subject: event.target.value })}
-                  placeholder="Materia"
-                  className="rounded-lg border border-piedra-700 bg-piedra-800 px-3 py-2 outline-none focus:border-fuego-400"
-                />
-                <input
-                  value={draft.topic}
-                  onChange={(event) => setDraft({ ...draft, topic: event.target.value })}
-                  placeholder="Tema"
-                  className="rounded-lg border border-piedra-700 bg-piedra-800 px-3 py-2 outline-none focus:border-fuego-400"
-                />
-                <textarea
-                  value={draft.notes}
-                  onChange={(event) => setDraft({ ...draft, notes: event.target.value })}
-                  placeholder="Notas"
-                  rows={2}
-                  className="resize-none rounded-lg border border-piedra-700 bg-piedra-800 px-3 py-2 outline-none focus:border-fuego-400"
-                />
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => saveEdit(session.id)}
-                    className="flex-1 rounded-lg bg-fuego-500 py-2 font-semibold text-piedra-950 hover:bg-fuego-400"
-                  >
-                    Guardar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditingId(null)}
-                    className="flex-1 rounded-lg border border-piedra-700 py-2 hover:bg-piedra-700"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-semibold">{session.subject}</p>
-                  {session.topic && <p className="text-sm text-plata-500">{session.topic}</p>}
-                  <p className="mt-1 text-sm text-plata-500">{durationOf(session)}</p>
-                  {session.notes && <p className="mt-2 text-sm italic text-plata-500">{session.notes}</p>}
-                </div>
-                <div className="flex shrink-0 gap-2 text-sm">
-                  <button
-                    type="button"
-                    onClick={() => startEditing(session)}
-                    className="rounded-lg border border-piedra-700 px-3 py-1 hover:bg-piedra-700"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(session.id)}
-                    className="rounded-lg border border-brasa-700 px-3 py-1 text-brasa-400 hover:bg-piedra-700"
-                  >
-                    Borrar
-                  </button>
-                </div>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+        <ul className="divide-y divide-piedra-700">
+          {recent.map((session) => {
+            const start = new Date(session.started_at)
+            const weekday = start.toLocaleDateString('es-CO', { weekday: 'short' })
+            const month = start.toLocaleDateString('es-CO', { month: 'short' })
+            const time = start.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })
 
-      {error && <p className="mt-4 text-center text-sm text-brasa-400">{error}</p>}
-    </section>
+            return (
+              <li key={session.id} className="flex gap-5 px-5 py-4 sm:px-6">
+                <div className="w-12 shrink-0 pt-0.5 text-center">
+                  <p className="num font-serif text-2xl leading-none text-plata-100">{start.getDate()}</p>
+                  <p className="mt-1 text-xs text-plata-500">
+                    {weekday} {month}
+                  </p>
+                </div>
+
+                {editingId === session.id ? (
+                  <div className="flex flex-1 flex-col gap-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor={`subject-${session.id}`} className="label">
+                          Materia
+                        </label>
+                        <input
+                          id={`subject-${session.id}`}
+                          value={draft.subject}
+                          onChange={(event) => setDraft({ ...draft, subject: event.target.value })}
+                          className="field"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor={`topic-${session.id}`} className="label">
+                          Tema
+                        </label>
+                        <input
+                          id={`topic-${session.id}`}
+                          value={draft.topic}
+                          onChange={(event) => setDraft({ ...draft, topic: event.target.value })}
+                          className="field"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor={`notes-${session.id}`} className="label">
+                        Notas
+                      </label>
+                      <textarea
+                        id={`notes-${session.id}`}
+                        value={draft.notes}
+                        onChange={(event) => setDraft({ ...draft, notes: event.target.value })}
+                        rows={2}
+                        className="field resize-none"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => saveEdit(session.id)}
+                        disabled={!draft.subject.trim()}
+                        className="btn btn-primary"
+                      >
+                        Guardar cambios
+                      </button>
+                      <button type="button" onClick={() => setEditingId(null)} className="btn btn-quiet">
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="font-medium text-plata-100">
+                        {session.subject}
+                        {session.topic && (
+                          <span className="font-normal text-plata-500"> — {session.topic}</span>
+                        )}
+                      </p>
+                      <p className="num mt-0.5 flex items-center gap-3 text-sm text-plata-500">
+                        <span>{time}</span>
+                        <span className={session.ended_at ? 'text-plata-300' : 'text-fuego-300'}>
+                          {durationOf(session)}
+                        </span>
+                        <EnergyPips value={session.energy} />
+                      </p>
+                      {session.notes && (
+                        <p className="mt-2 max-w-prose text-[0.9375rem] text-plata-300">{session.notes}</p>
+                      )}
+                    </div>
+
+                    <div className="-ml-2.5 flex shrink-0 gap-1 sm:ml-0">
+                      <button
+                        type="button"
+                        onClick={() => startEditing(session)}
+                        className="btn btn-text text-sm"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(session.id)}
+                        className="btn btn-text btn-danger text-sm"
+                      >
+                        Borrar
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      {error && <p className="error-text text-center">{error}</p>}
+    </div>
   )
 }
 
